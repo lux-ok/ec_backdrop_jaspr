@@ -1,8 +1,10 @@
 # Dart/Pub related
 .dart_tool/
 /pubspec.lock
+demo/pubspec.lock
 /build/
 example/build/
+demo/build/
 /coverage/
 **/doc/api/
 

@@ -1,113 +1,60 @@
 # ec_backdrop_jaspr
 
-High-performance, zero-allocation procedural animated backdrops for [Jaspr](https://jaspr.site), powered by [`ec_sim_dart`](https://pub.dev/packages/ec_sim_dart).
+High-performance, SSR-safe procedural animated and static backdrops for [Jaspr](https://jaspr.site), powered by [`ec_sim_dart`](https://pub.dev/packages/ec_sim_dart).
 
-> **Early preview (`v0.0.1`)**: Ships the shared SSR-safe `<canvas>` runtime, `EcBackdropController`, and the first backdrop (`EcBackdrop.birds`) to validate cross-platform parity with [`ec_backdrop_flutter`](https://pub.dev/packages/ec_backdrop_flutter). The remaining 27 backdrops will follow incrementally toward `1.0.0`.
+Designed as the Jaspr Web counterpart to [`ec_backdrop_flutter`](https://pub.dev/packages/ec_backdrop_flutter), featuring all **28 declarative backdrops** (25 animated Canvas2D + 3 static CSS/SVG), unified `EcBackdropController` playback control, and CSS-idiomatic host components (`EcBackdropBox` and `EcBackdropLayer`).
 
-## Highlights
+## Features
 
-- **SSR & static generation safe**: Uses `package:universal_web` and gates all DOM / `CanvasRenderingContext2D` / `ResizeObserver` / `requestAnimationFrame` work behind `kIsWeb`.
-- **Shared pure-Dart physics**: Reuses `EcSimBirds`, `EcSimMotionState`, `EcSimArgb`, and canonical defaults directly from `ec_sim_dart` (`^0.1.0`).
-- **Low-overhead Canvas2D rendering**: Batches built-in bird silhouettes by color bucket per frame with DPR-aware backing buffer sizing.
-- **Zero idle CPU cost**: Cancels `requestAnimationFrame` when paused, stopped, `opacity == 0.0`, or both `speed` and `flapSpeed` are `0.0`.
-- **Pointer passthrough by default**: Renders with `pointer-events: none` so clicks and gestures pass through cleanly to underlying content.
-- **Unified playback control**: Supports `EcBackdropController` (`start`, `pause`, `stop`, `restart`, `toggle`), `autoStart`, and CSS opacity `fadeInDuration` / `fadeOutDuration`.
+- **28 backdrops** via the unified `EcBackdrop.<name>(...)` factory namespace:
+  - **Animated (25)**: `aurora`, `birds`, `bokeh`, `caustics`, `dnaHelix`, `fireflies`, `flowField`, `gameOfLife`, `halftone`, `lightning`, `lissajous`, `lowPoly`, `matrixRain`, `metaballs`, `petals`, `plexus`, `radar`, `rain`, `ripple`, `snow`, `starfield`, `topographic`, `tvNoise`, `warp`, `wave`.
+  - **Static (3)**: `blur`, `grid`, `vignette`.
+- **SSR-safe runtime**: every Canvas2D backdrop guards DOM access with `kIsWeb` and cleanly unmounts when stopped or at `opacity: 0.0`.
+- **Zero-allocation simulation**: reuses `ec_sim_dart` typed-data simulation buffers, `ResizeObserver` DPR scaling, and `requestAnimationFrame` teardown when idle.
+- **CSS-idiomatic containers**:
+  - `EcBackdropBox` (plus `.expand` and `.viewport`): isolates stacking context (`isolation: isolate`), clips overflow, supports `background` / `backdrop` / `backdrops` / `child` / `children` slots, `EcBackdropSizeBehavior` (`.fallback`, `.child`, `.background`), and semantic HTML `tag`.
+  - `EcBackdropLayer`: `position: fixed; inset: 0; pointer-events: none` full-viewport background layer.
 
-## Installation
-
-```bash
-dart pub add ec_backdrop_jaspr
-```
-
-Or add it to your `pubspec.yaml`:
-
-```yaml
-dependencies:
-  ec_backdrop_jaspr: ^0.0.1
-```
-
-## Quick Usage
-
-Place `EcBackdrop.birds` inside a positioned container (such as `position: relative`):
+## Usage
 
 ```dart
 import 'package:ec_backdrop_jaspr/ec_backdrop_jaspr.dart';
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
-class HeroSection extends StatefulComponent {
-  const HeroSection({super.key});
-
-  @override
-  State<HeroSection> createState() => _HeroSectionState();
-}
-
-class _HeroSectionState extends State<HeroSection> {
-  late final EcBackdropController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = EcBackdropController();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Component build(BuildContext context) {
-    return div(
-      styles: Styles(
-        position: Position.relative(),
-        width: 100.percent,
-        height: 400.px,
-        overflow: Overflow.hidden,
-      ),
-      [
-        EcBackdrop.birds(
-          controller: _controller,
-          birdCount: 48,
-          shape: EcBirdShape.swift,
-          boundary: EcBirdsBoundary.softTurn,
-        ),
-        div([Component.text('Hello Jaspr')]),
-      ],
-    );
-  }
-}
+Component buildHero() => EcBackdropBox.viewport(
+  color: const Color.rgb(11, 17, 32),
+  backdrop: const EcBackdrop.aurora(),
+  backdrops: const [EcBackdrop.grid(pattern: EcGridPattern.dots)],
+  padding: Padding.all(24.px),
+  child: h1([Component.text('Hello Jaspr')]),
+);
 ```
 
-## Available Backdrops
+### Playback Control
 
-- **v0.0.1**: `EcBirdsBackdrop` (`EcBackdrop.birds`)
-- **Planned**: Full parity with all 28 effects from `ec_backdrop_flutter`.
-
-## Running the Example Locally
-
-Compile `example/main.dart` with `dart compile js` (no `jaspr_cli` required) and serve the generated bundle:
-
-```bash
-mkdir -p example/build/web
-cp example/web/index.html example/build/web/index.html
-dart compile js example/main.dart -o example/build/web/main.dart.js
-python3 -m http.server 8080 --directory example/build/web
+```dart
+final controller = EcBackdropController();
+// ...
+controller.pause();
+controller.start();
+controller.restart();
+controller.stop();
+// Remember to call controller.dispose() in State.dispose().
 ```
 
-Then open `http://localhost:8080` to test `EcBirdsBackdrop`, playback controls, shape/boundary switching, and background click passthrough.
+## Interactive Demo (GitHub Pages)
 
-## Local Verification
+The standalone gallery in `demo/` lets you browse, search, tune parameters, switch themes/backgrounds, test click passthrough, and copy Dart snippets for all 28 backdrops:
 
 ```bash
-dart pub get
-dart format --output=none --set-exit-if-changed lib/ test/ example/
-dart analyze
-dart test
-dart doc
+dart pub get --directory demo
+mkdir -p demo/build/web
+cp -r demo/web/* demo/build/web/
+dart compile js -O2 demo/lib/main.dart -o demo/build/web/main.dart.js
+python3 -m http.server 8080 --directory demo/build/web
 ```
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
+MIT — see [LICENSE](LICENSE).

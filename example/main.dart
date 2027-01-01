@@ -8,9 +8,9 @@ void main() {
   runApp(const BirdsBackdropExampleApp());
 }
 
-/// Interactive Jaspr example showcasing [EcBackdrop.birds] with
-/// [EcBackdropController] playback controls, shape/boundary switching, and
-/// background click passthrough verification.
+/// Interactive Jaspr example showcasing [EcBackdropBox.viewport] and
+/// [EcBackdrop.birds] with [EcBackdropController] playback controls,
+/// shape/boundary switching, and background click passthrough verification.
 class const BirdsBackdropExampleApp({super.key}) extends StatefulComponent {
   @override
   State<BirdsBackdropExampleApp> createState() =>
@@ -92,30 +92,27 @@ class _BirdsBackdropExampleAppState extends State<BirdsBackdropExampleApp> {
       ),
     };
 
-    return div(
-      styles: Styles(
-        position: const Position.relative(),
-        width: 100.percent,
-        height: 100.vh,
-        backgroundColor: const Color.rgb(11, 17, 32),
-        overflow: Overflow.hidden,
-        color: const Color.rgb(226, 232, 240),
-        fontFamily: const FontFamily.list([
+    return EcBackdropBox.viewport(
+      color: const Color.rgb(11, 17, 32),
+      styles: const Styles(
+        color: Color.rgb(226, 232, 240),
+        fontFamily: FontFamily.list([
           FontFamily('system-ui'),
           FontFamilies.sansSerif,
         ]),
       ),
       events: {'click': (_) => setState(() => _backgroundTaps++)},
-      [
-        EcBackdrop.birds(
-          controller: _controller,
-          birdCount: 48,
-          shape: _shape,
-          boundary: _boundary,
-        ),
+      backdrop: EcBackdrop.birds(
+        controller: _controller,
+        birdCount: 48,
+        birdSize: 16.0,
+        shape: _shape,
+        boundary: _boundary,
+      ),
+      children: [
         div(
           styles: Styles(
-            position: const Position.absolute(
+            position: const Position.fixed(
               top: Unit.pixels(16),
               left: Unit.pixels(16),
             ),
@@ -142,7 +139,7 @@ class _BirdsBackdropExampleAppState extends State<BirdsBackdropExampleApp> {
         ),
         div(
           styles: Styles(
-            position: const Position.absolute(
+            position: const Position.fixed(
               left: Unit.pixels(16),
               right: Unit.pixels(16),
               bottom: Unit.pixels(20),

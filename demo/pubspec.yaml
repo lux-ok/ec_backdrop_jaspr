@@ -1,0 +1,16 @@
+name: ec_backdrop_jaspr_demo
+description: Interactive web gallery showcasing all 28 backdrops in ec_backdrop_jaspr.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  ec_backdrop_jaspr:
+    path: ..
+  ec_sim_dart: ^0.1.0
+  jaspr: ^0.23.0
+  universal_web: ^1.1.0
+
+dev_dependencies:
+  lints: ^6.0.0
