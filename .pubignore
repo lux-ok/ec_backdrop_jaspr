@@ -1,4 +1,7 @@
+doc/todo.md
+/demo/
 build/
 example/build/
+demo/build/
 doc/api/
 coverage/

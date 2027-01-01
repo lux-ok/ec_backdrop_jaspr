@@ -141,7 +141,7 @@ mixin EcBackdropCanvasMixin<T extends StatefulComponent> on State<T> {
     }
 
     if (!effectiveBackdropController.isStopped && !_canvasMounted) {
-      _mountAndFadeIn();
+      _mountAndFadeIn(useSetState: false);
       return;
     }
 
@@ -289,15 +289,21 @@ mixin EcBackdropCanvasMixin<T extends StatefulComponent> on State<T> {
     }
   }
 
-  void _mountAndFadeIn() {
+  void _mountAndFadeIn({bool useSetState = true}) {
     _cancelPendingTimers();
     final fadeIn = backdropFadeInDuration;
     if (kIsWeb && fadeIn > Duration.zero) {
-      setState(() {
+      void applyMount() {
         _canvasMounted = true;
         _activeTransition = fadeIn;
         _cssOpacity = 0.0;
-      });
+      }
+
+      if (useSetState) {
+        setState(applyMount);
+      } else {
+        applyMount();
+      }
       Future.microtask(_bindCanvasIfNeeded);
       _fadeInTimer = Timer(const Duration(milliseconds: 16), () {
         _fadeInTimer = null;
@@ -305,11 +311,17 @@ mixin EcBackdropCanvasMixin<T extends StatefulComponent> on State<T> {
         setState(() => _cssOpacity = backdropOpacity);
       });
     } else {
-      setState(() {
+      void applyImmediate() {
         _canvasMounted = true;
         _activeTransition = Duration.zero;
         _cssOpacity = backdropOpacity;
-      });
+      }
+
+      if (useSetState) {
+        setState(applyImmediate);
+      } else {
+        applyImmediate();
+      }
       if (kIsWeb) {
         Future.microtask(_bindCanvasIfNeeded);
       }
@@ -477,6 +489,9 @@ mixin EcBackdropCanvasMixin<T extends StatefulComponent> on State<T> {
     }
   }
 
+  /// Requests an immediate repaint of the canvas when mounted and visible.
+  void requestBackdropRepaint() => _paintNow();
+
   void _paintNow() {
     if (!kIsWeb || !_canvasMounted || backdropOpacity <= 0.0) return;
     final canvas = _canvasKey.currentNode;
@@ -488,7 +503,9 @@ mixin EcBackdropCanvasMixin<T extends StatefulComponent> on State<T> {
     if (ctx == null || _logicalWidth <= 0.0 || _logicalHeight <= 0.0) return;
 
     ctx.setTransform(_dpr.toJS, 0.0, 0.0, _dpr, 0.0, 0.0);
+    ctx.globalAlpha = 1.0;
     ctx.clearRect(0.0, 0.0, _logicalWidth, _logicalHeight);
     onBackdropPaint(ctx, _logicalWidth, _logicalHeight);
+    ctx.globalAlpha = 1.0;
   }
 }
