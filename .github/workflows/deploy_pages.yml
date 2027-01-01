@@ -27,21 +27,24 @@ jobs:
         with:
           sdk: stable
 
+      - name: Activate jaspr_cli
+        run: |
+          dart pub global activate jaspr_cli
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+
       - name: Install dependencies
         run: |
           dart pub get
           dart pub get --directory demo
 
       - name: Build web demo
-        run: |
-          mkdir -p demo/build/web
-          cp -r demo/web/* demo/build/web/
-          dart compile js -O2 demo/lib/main.dart -o demo/build/web/main.dart.js
+        working-directory: demo
+        run: jaspr build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: demo/build/web
+          path: demo/build/jaspr
 
   deploy:
     needs: build

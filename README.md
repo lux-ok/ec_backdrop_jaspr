@@ -48,12 +48,13 @@ controller.stop();
 The standalone gallery in `demo/` lets you browse, search, tune parameters, switch themes/backgrounds, test click passthrough, and copy Dart snippets for all 28 backdrops:
 
 ```bash
-dart pub get --directory demo
-mkdir -p demo/build/web
-cp -r demo/web/* demo/build/web/
-dart compile js -O2 demo/lib/main.dart -o demo/build/web/main.dart.js
-python3 -m http.server 8080 --directory demo/build/web
+dart pub global activate jaspr_cli
+cd demo
+dart pub get
+jaspr serve
 ```
+
+Run `jaspr build` inside `demo/` to generate the production static bundle in `demo/build/jaspr/`.
 
 ## License
 
