@@ -2,6 +2,15 @@
 
 Goal: Reach full 28-backdrop parity with `ec_backdrop_flutter` on top of `ec_sim_dart`, keeping every component SSR-safe, zero-allocation in hot loops, and idiomatic for HTML/CSS + Canvas2D.
 
+## References
+
+- `ec_backdrop_flutter` (Flutter reference implementation):
+  - GitHub: https://github.com/lux-ok/ec_backdrop_flutter
+  - pub.dev: https://pub.dev/packages/ec_backdrop_flutter
+- `ec_sim_dart` (shared pure-Dart simulation & math core):
+  - GitHub: https://github.com/lux-ok/ec_sim_dart
+  - pub.dev: https://pub.dev/packages/ec_sim_dart
+
 ## 1. Immediate Follow-ups (`v0.0.2`)
 
 - [ ] Investigate and fix/verify `shape` (`silhouette` / `swift` / `origami` / `dart`) and `boundary` (`softTurn` / `wrap`) button switching in `example/main.dart` inside a real browser.
