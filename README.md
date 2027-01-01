@@ -4,6 +4,16 @@ High-performance, SSR-safe procedural animated and static backdrops for [Jaspr](
 
 Designed as the Jaspr Web counterpart to [`ec_backdrop_flutter`](https://pub.dev/packages/ec_backdrop_flutter), featuring all **28 declarative backdrops** (25 animated Canvas2D + 3 static CSS/SVG), unified `EcBackdropController` playback control, and CSS-idiomatic host components (`EcBackdropBox` and `EcBackdropLayer`).
 
+- **Live Demo**: <https://lux-ok.github.io/ec_backdrop_jaspr/>
+- **pub.dev**: <https://pub.dev/packages/ec_backdrop_jaspr>
+
+## Installation
+
+```yaml
+dependencies:
+  ec_backdrop_jaspr: ^0.1.1
+```
+
 ## Features
 
 - **28 backdrops** via the unified `EcBackdrop.<name>(...)` factory namespace:

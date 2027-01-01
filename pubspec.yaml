@@ -1,6 +1,7 @@
 name: ec_backdrop_jaspr
-description: "High-performance, zero-allocation procedural animated backdrops for Jaspr, powered by ec_sim_dart (starting with EcBirdsBackdrop in v0.0.1)."
-version: 0.0.1
+description: "High-performance, SSR-safe procedural animated and static backdrops and host containers for Jaspr, powered by ec_sim_dart."
+version: 0.1.1
+homepage: https://lux-ok.github.io/ec_backdrop_jaspr/
 repository: https://github.com/lux-ok/ec_backdrop_jaspr
 issue_tracker: https://github.com/lux-ok/ec_backdrop_jaspr/issues
 topics:
