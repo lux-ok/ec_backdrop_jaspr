@@ -1,0 +1,13 @@
+# Dart/Pub related
+.dart_tool/
+/pubspec.lock
+/build/
+example/build/
+/coverage/
+**/doc/api/
+
+# Miscellaneous
+.DS_Store
+.idea/
+*.iml
+.directory

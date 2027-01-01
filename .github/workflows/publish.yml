@@ -1,0 +1,58 @@
+name: Publish to pub.dev
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify before publish
+    runs-on: ubuntu-latest
+    outputs:
+      package_exists: ${{ steps.check_pub.outputs.package_exists }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib/ test/ example/
+
+      - name: Analyze package
+        run: dart analyze
+
+      - name: Run tests
+        run: dart test
+
+      - name: Check if package exists on pub.dev
+        id: check_pub
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://pub.dev/api/packages/ec_backdrop_jaspr)
+          if [ "$STATUS" = "200" ]; then
+            echo "package_exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "package_exists=false" >> "$GITHUB_OUTPUT"
+            echo "Package is not yet published on pub.dev (HTTP $STATUS). Skipping automated publish until initial manual dart pub publish is completed."
+          fi
+
+  publish:
+    name: Publish to pub.dev
+    needs: verify
+    if: needs.verify.outputs.package_exists == 'true'
+    permissions:
+      contents: read
+      id-token: write
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      use-flutter: false
